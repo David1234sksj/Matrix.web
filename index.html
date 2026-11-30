@@ -1,355 +1,25 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MATRIX.WEB // Consola & Hacking Ético</title>
-  <style>
-    :root {
-      --bg: #050a06;
-      --panel: rgba(8, 22, 12, 0.9);
-      --panel-2: rgba(12, 32, 18, 0.95);
-      --neon: #00ff66;
-      --neon-soft: #66ffaa;
-      --muted: #7ab88d;
-      --border: rgba(0, 255, 102, 0.28);
-      --danger: #ff4d6d;
-    }
+cd ~/mi-web && cat << 'EOF' > update_site.py
+from pathlib import Path
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+path = Path("index.html")
+html = path.read_text(encoding="utf-8")
 
-    body {
-      background: var(--bg);
-      color: var(--neon-soft);
-      font-family: "Courier New", Courier, monospace;
-      min-height: 100vh;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
-    #matrix-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      opacity: 0.22;
-      pointer-events: none;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 20px 16px 64px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 0 24px rgba(0, 255, 102, 0.06);
-      backdrop-filter: blur(4px);
-    }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .prompt {
-      color: var(--muted);
-      font-size: 0.85rem;
-      word-break: break-word;
-    }
-
-    h1 {
-      color: var(--neon);
-      font-size: clamp(1.35rem, 3.2vw, 2.1rem);
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-
-    .sub {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .anon-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .anon-art {
-      color: var(--neon);
-      font-size: clamp(0.62rem, 1.5vw, 0.82rem);
-      line-height: 1.15;
-      white-space: pre;
-      background: rgba(0, 20, 8, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      width: 100%;
-      overflow-x: auto;
-      text-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
-    }
-
-    .btn {
-      background: rgba(0, 255, 102, 0.1);
-      color: var(--neon);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: 0.18s ease;
-    }
-
-    .btn:hover,
-    .btn.active {
-      background: var(--neon);
-      color: #041108;
-      font-weight: bold;
-    }
-
-    .player-title {
-      color: var(--neon);
-      font-size: 1rem;
-      font-weight: bold;
-    }
-
-    .player-status {
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin: 4px 0 10px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--neon);
-      cursor: pointer;
-    }
-
-    .playlist {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .track-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel-2);
-      border: 1px solid rgba(0, 255, 102, 0.16);
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    .track-item.playing {
-      border-color: var(--neon);
-      color: var(--neon);
-    }
-
-    .search-input {
-      width: 100%;
-      background: #061209;
-      color: var(--neon);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--neon);
-      box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .topic-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .topic-card.hidden {
-      display: none;
-    }
-
-    .topic-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .topic-title {
-      color: var(--neon);
-      font-size: 1.08rem;
-      font-weight: bold;
-    }
-
-    .badge {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .topic-card p {
-      color: var(--neon-soft);
-      font-size: 0.92rem;
-      margin-bottom: 10px;
-    }
-
-    .topic-card ul {
-      margin-left: 18px;
-      margin-bottom: 12px;
-      color: var(--muted);
-      font-size: 0.89rem;
-    }
-
-    .topic-card li {
-      margin-bottom: 5px;
-    }
-
-    .code-box {
-      background: #030804;
-      border: 1px solid rgba(0, 255, 102, 0.22);
-      border-radius: 8px;
-      padding: 10px 12px;
-      position: relative;
-    }
-
-    .code-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    pre {
-      color: var(--neon);
-      font-size: 0.82rem;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .copy-btn {
-      background: rgba(0, 255, 102, 0.12);
-      color: var(--neon);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 3px 9px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      cursor: pointer;
-    }
-
-    .copy-btn:hover {
-      background: var(--neon);
-      color: #041108;
-    }
-
-    .note-warn {
-      color: var(--danger);
-      font-size: 0.82rem;
-      margin-top: 6px;
-    }
-
-    .empty-msg {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      display: none;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="matrix-bg"></canvas>
-
-  <main class="container">
-    <section class="card">
-      <div class="header-top">
-        <span class="prompt">root@matrix-node:~/Matrix.web# ./session.sh --all</span>
-        <span class="badge">USO EDUCATIVO & AUTORIZADO</span>
-      </div>
-      <h1>MATRIX.WEB // CIBERSEGURIDAD, HACKING ÉTICO & DEV</h1>
-      <p class="sub">
-        Fundamentos defensivos, laboratorios autorizados, herramientas de red/terminal y ruta práctica de desarrollo.
-      </p>
-    </section>
-
-    <section class="grid-2">
+new_mask_and_player = '''    <section class="grid-2">
       <div class="card anon-box">
-        <div class="anon-art">       .ed"""""""$$e.
-     .d"           "$$b.
-    d"   .d$$$$$$$b.   "$$b
-   d"  .d$$P"   "Y$$b.  "$$b
-   $'  d$$"  .o.  "$$b  `$$
-   $:  $$$   `"'   $$$  :$
-   $:  $$b.       .d$$  :$
-   $$.  "Y$$$bed$$$P"  .$$
-   `$$b.   `"""""'   .d$$'
-    `Y$$b.         .d$$P'
-      `"Y$$$beeee$$$P"'
-          `"""""""'
-  [ ANONYMOUS // ETHICAL NODE ]</div>
+        <div class="anon-art">           .ed"""""""$$e.
+         .d"           "$$b.
+        d"   .d$$$$$$$b.   "$$b
+       d"  .d$$P"   "Y$$b.  "$$b
+       $'  d$$"       "$$b  `$$
+       $:$$$  .-"""-.  $$$:$
+       $:$$$(o)   (o)$$$:$
+       $$.$$
+b  \\  ^  /  d$$.$$
+       `$$b.$$b  `~~~'  d$$.d$$'
+        `Y$$b.  .-~~~-.  .d$$P'
+          `"Y$$b/  |  \\d$$P"'
+              `""\\(_)/""'
+         [ ANONYMOUS // GUY FAWKES ]</div>
         <p class="sub" style="margin-top: 8px;">
           La práctica real exige permiso explícito, alcance definido y ética profesional.
         </p>
@@ -357,7 +27,7 @@
 
       <div class="card">
         <div class="player-title" id="track-title">NETFLIXX — Brytiago x Bad Bunny</div>
-        <div class="player-status" id="track-status">Listo para reproducir (toca Play o cualquier zona si hay bloqueo de autoplay)</div>
+        <div class="player-status" id="track-status">Toca Reproducir para iniciar el audio</div>
 
         <div class="controls-row">
           <button class="btn" id="prev-btn" type="button">⏮ Ant</button>
@@ -374,228 +44,175 @@
 
         <div class="controls-row">
           <span class="sub">Volumen:</span>
-          <input type="range" id="volume-bar" min="0" max="1" value="0.8" step="0.05" />
+          <input type="range" id="volume-bar" min="0" max="1" value="0.9" step="0.05" />
         </div>
 
         <div class="playlist" id="playlist"></div>
         <div class="note-warn" id="audio-error"></div>
-        <audio id="audio-player" preload="metadata"></audio>
+        <audio id="audio-player" preload="auto" playsinline></audio>
       </div>
-    </section>
+    </section>'''
 
-    <section class="card">
-      <input
-        type="search"
-        id="search-input"
-        class="search-input"
-        placeholder="Buscar tema, herramienta o comando (ej. nmap, doxing, owasp, curl, python, git)..."
-      />
-      <div class="tabs" id="filter-tabs">
-        <button class="btn active" data-filter="all" type="button">[ALL] Ver todo</button>
-        <button class="btn" data-filter="doxing" type="button">[01] Doxing</button>
-        <button class="btn" data-filter="ciberseguridad" type="button">[02] Ciberseguridad</button>
-        <button class="btn" data-filter="ciberataque" type="button">[03] Ciberataque</button>
-        <button class="btn" data-filter="dev" type="button">[04] Guía Inicio Dev</button>
-        <button class="btn" data-filter="etico" type="button">[05] Hacking Ético</button>
-        <button class="btn" data-filter="herramientas" type="button">[06] Herramientas</button>
-      </div>
-    </section>
+start_marker = '<section class="grid-2">'
+end_marker = '<section class="card">\n      <input\n        type="search"'
 
-    <section id="topics-container">
-      <article class="topic-card" data-category="doxing">
-        <div class="topic-head">
-          <h2 class="topic-title">Doxing // ¿Es legal o ilegal?</h2>
-          <span class="badge">[01] DOXING</span>
-        </div>
-        <p>
-          El doxing consiste en recolectar y publicar información privada o identificable de otra persona sin su autorización —como dirección, número personal, correo privado, familia o rutinas— para exponerla, intimidarla o provocar acoso.
-        </p>
-        <ul>
-          <li><strong>Marco legal y normas:</strong> Divulgar datos privados para hostigar, amenazar, extorsionar o suplantar identidad puede acarrear responsabilidad legal y sanciones en plataformas.</li>
-          <li><strong>OSINT vs. Doxing:</strong> Analizar información pública con fines defensivos o de investigación autorizada no es lo mismo que exponer datos sensibles para dañar a alguien.</li>
-          <li><strong>Prevención:</strong> Limita datos personales en redes, usa correos separados y activa autenticación en dos pasos (2FA).</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Checklist rápido de privacidad</span>
-            <button class="copy-btn" data-copy="2FA activa + correo dedicado + privacidad en perfiles + revision periódica de permisos" type="button">Copiar</button>
-          </div>
-          <pre>2FA activa + correo dedicado + privacidad en perfiles + revision periódica de permisos</pre>
-        </div>
-      </article>
+if start_marker in html and end_marker in html:
+    s_idx = html.index(start_marker)
+    e_idx = html.index(end_marker)
+    html = html[:s_idx] + new_mask_and_player + "\n\n    " + html[e_idx:]
 
-      <article class="topic-card" data-category="ciberseguridad">
-        <div class="topic-head">
-          <h2 class="topic-title">Ciberseguridad // Principios defensivos</h2>
-          <span class="badge">[02] CIBERSEGURIDAD</span>
-        </div>
-        <p>
-          La ciberseguridad protege sistemas, redes y datos mediante controles preventivos, detección temprana y respuesta ante incidentes.
-        </p>
-        <ul>
-          <li><strong>Tríada CIA:</strong> Confidencialidad (solo quien debe accede), Integridad (datos no alterados) y Disponibilidad (servicios operativos).</li>
-          <li><strong>Mínimo privilegio:</strong> Cada usuario, script o servicio solo recibe los permisos estrictamente necesarios.</li>
-          <li><strong>Actualizaciones y respaldos:</strong> Mantener paquetes al día y probar copias de seguridad reduce drásticamente el impacto de fallos.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Actualizar paquetes en Debian / Ubuntu</span>
-            <button class="copy-btn" data-copy="apt update && apt upgrade -y" type="button">Copiar</button>
-          </div>
-          <pre>apt update && apt upgrade -y</pre>
-        </div>
-      </article>
+new_js_player = '''    const tracks = [
+      {
+        title: "NETFLIXX — Brytiago x Bad Bunny",
+        src: "audio/netflixx.mp3"
+      }
+    ];
 
-      <article class="topic-card" data-category="ciberataque">
-        <div class="topic-head">
-          <h2 class="topic-title">Ciberataques // Vectores comunes y mitigación</h2>
-          <span class="badge">[03] CIBERATAQUE</span>
-        </div>
-        <p>
-          Conocer cómo ocurren los ataques comunes permite cerrar brechas antes de que sean explotadas en entornos reales.
-        </p>
-        <ul>
-          <li><strong>Phishing e ingeniería social:</strong> Mensajes engañosos o enlaces falsos para robar credenciales o tokens; se mitiga verificando dominios y usando 2FA resistente a phishing.</li>
-          <li><strong>Fuerza bruta y credenciales reutilizadas:</strong> Se combate con contraseñas largas únicas, bloqueo de intentos y límites de tasa (rate limiting).</li>
-          <li><strong>Vulnerabilidades web y dependencias:</strong> Validación estricta de entradas, consultas parametrizadas y parches oportunos.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Revisar sesiones activas y sockets en Linux</span>
-            <button class="copy-btn" data-copy="ss -tulnp" type="button">Copiar</button>
-          </div>
-          <pre>ss -tulnp</pre>
-        </div>
-      </article>
+    let currentTrack = 0;
+    const audio = document.getElementById("audio-player");
+    const trackTitle = document.getElementById("track-title");
+    const trackStatus = document.getElementById("track-status");
+    const playBtn = document.getElementById("play-btn");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const seekBar = document.getElementById("seek-bar");
+    const volumeBar = document.getElementById("volume-bar");
+    const currentTimeEl = document.getElementById("current-time");
+    const durationTimeEl = document.getElementById("duration-time");
+    const playlistEl = document.getElementById("playlist");
+    const audioErrorEl = document.getElementById("audio-error");
 
-      <article class="topic-card" data-category="dev">
-        <div class="topic-head">
-          <h2 class="topic-title">Guía Inicio Dev // Flujo base en terminal y Git</h2>
-          <span class="badge">[04] GUÍA INICIO DEV</span>
-        </div>
-        <p>
-          Construir proyectos pequeños, versionarlos con Git y desplegarlos de forma constante es la base para avanzar en desarrollo y automatización.
-        </p>
-        <ul>
-          <li><strong>Estructura limpia:</strong> Organiza carpetas (`audio/`, `scripts/`, `assets/`) y nombres en minúsculas sin espacios.</li>
-          <li><strong>Control de versiones:</strong> Revisa `git status`, haz commits descriptivos y publica en GitHub.</li>
-          <li><strong>Automatización:</strong> Empieza con scripts pequeños en Bash o Python que resuelvan tareas repetitivas.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Flujo básico de publicación en Git</span>
-            <button class="copy-btn" data-copy="git status && git add . && git commit -m &quot;Actualizar sitio&quot; && git push" type="button">Copiar</button>
-          </div>
-          <pre>git status && git add . && git commit -m "Actualizar sitio" && git push</pre>
-        </div>
-      </article>
-
-      <article class="topic-card" data-category="etico">
-        <div class="topic-head">
-          <h2 class="topic-title">Hacking Ético // Metodología y reglas de juego</h2>
-          <span class="badge">[05] HACKING ÉTICO</span>
-        </div>
-        <p>
-          El hacking ético evalúa la seguridad de sistemas de forma autorizada para encontrar fallos y ayudar a corregirlos antes de que ocurra un incidente.
-        </p>
-        <ul>
-          <li><strong>Autorización por escrito:</strong> Nunca pruebes sistemas sin permiso explícito del propietario o un laboratorio designado.</li>
-          <li><strong>Fases habituales:</strong> Alcance y reconocimiento, enumeración, análisis de vulnerabilidades, validación controlada y reporte de remediación.</li>
-          <li><strong>Entornos de práctica:</strong> Usa máquinas locales, Docker, TryHackMe o Hack The Box para practicar sin poner en riesgo terceros.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Inspeccionar encabezados HTTP de un objetivo autorizado</span>
-            <button class="copy-btn" data-copy="curl -I -s https://example.com" type="button">Copiar</button>
-          </div>
-          <pre>curl -I -s https://example.com</pre>
-        </div>
-      </article>
-
-      <article class="topic-card" data-category="herramientas">
-        <div class="topic-head">
-          <h2 class="topic-title">Herramientas // Red, DNS y diagnóstico</h2>
-          <span class="badge">[06] HERRAMIENTAS</span>
-        </div>
-        <p>
-          Dominar utilidades de red y diagnóstico acelera tanto la administración de sistemas como las auditorías autorizadas.
-        </p>
-        <ul>
-          <li><strong>Nmap:</strong> Útil para descubrir hosts activos, puertos abiertos y detección básica de servicios en redes autorizadas.</li>
-          <li><strong>dig / nslookup / curl:</strong> Ideales para revisar registros DNS, redirecciones HTTPS y respuestas de APIs o servidores web.</li>
-          <li><strong>Burp Suite / OWASP ZAP:</strong> Proxies educativos para analizar tráfico HTTP/HTTPS en aplicaciones de prueba propias.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Escaneo básico de puertos en host de prueba</span>
-            <button class="copy-btn" data-copy="nmap -sV -T4 127.0.0.1" type="button">Copiar</button>
-          </div>
-          <pre>nmap -sV -T4 127.0.0.1</pre>
-        </div>
-      </article>
-
-      <article class="topic-card" data-category="herramientas">
-        <div class="topic-head">
-          <h2 class="topic-title">Herramientas // Inspección de archivos y hashes</h2>
-          <span class="badge">[06] HERRAMIENTAS</span>
-        </div>
-        <p>
-          Verificar la integridad de archivos descargados o scripts evita ejecutar binarios corruptos o alterados.
-        </p>
-        <ul>
-          <li><strong>sha256sum:</strong> Comprueba que el hash SHA-256 de un archivo coincida con el publicado por su fuente oficial.</li>
-          <li><strong>file y head:</strong> Ayudan a identificar el tipo real de archivo y revisar las primeras líneas de un script o log.</li>
-        </ul>
-        <div class="code-box">
-          <div class="code-top">
-            <span>Calcular hash SHA-256 de un archivo</span>
-            <button class="copy-btn" data-copy="sha256sum audio/netflixx.mp3" type="button">Copiar</button>
-          </div>
-          <pre>sha256sum audio/netflixx.mp3</pre>
-        </div>
-      </article>
-    </section>
-
-    <div class="empty-msg" id="empty-msg">
-      No se encontraron tarjetas que coincidan con el filtro o búsqueda actual.
-    </div>
-  </main>
-
-  <script>
-    // Lluvia Matrix ligera
-    const canvas = document.getElementById("matrix-bg");
-    const ctx = canvas.getContext("2d");
-    const glyphs = "01アイウエオカキクケコ<>/\\*#";
-    let fontSize = 15;
-    let columns = 0;
-    let drops = [];
-
-    function resizeMatrix() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      columns = Math.floor(canvas.width / fontSize);
-      drops = Array.from({ length: columns }, () => Math.random() * -20);
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function drawMatrix() {
-      ctx.fillStyle = "rgba(5, 10, 6, 0.08)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#00ff66";
-      ctx.font = fontSize + "px monospace";
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      tracks.forEach((t, idx) => {
+        const div = document.createElement("div");
+        div.className = "track-item" + (idx === currentTrack ? " playing" : "");
+        div.innerHTML = `<span>${idx + 1}. ${t.title}</span><span>${idx === currentTrack ? "ACTIVA" : "CARGAR"}</span>`;
+        div.addEventListener("click", () => {
+          loadTrack(idx, true);
+        });
+        playlistEl.appendChild(div);
+      });
+    }
 
-      for (let i = 0; i < drops.length; i++) {
-        const text = glyphs[Math.floor(Math.random() * glyphs.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i] += 0.65;
+    function loadTrack(index, autoplay = false) {
+      currentTrack = (index + tracks.length) % tracks.length;
+      const track = tracks[currentTrack];
+      audioErrorEl.textContent = "";
+      trackTitle.textContent = track.title;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      audio.src = track.src;
+      audio.load();
+      renderPlaylist();
+      if (autoplay) {
+        playAudio();
+      } else {
+        trackStatus.textContent = "Pista cargada. Toca Reproducir.";
       }
     }
 
-    resizeMatrix();
-    window.addEventListener("resize", resizeMatrix);
-    setInterval(drawMatrix, 45);
+    async function playAudio() {
+      try {
+        if (!audio.src) {
+          audio.src = tracks[currentTrack].src;
+          audio.load();
+        }
+        audio.volume = Number(volumeBar.value) || 0.9;
+        audio.muted = false;
+        muteBtn.textContent = "🔊 Audio";
+        const promise = audio.play();
+        if (promise !== undefined) {
+          await promise;
+        }
+        playBtn.textContent = "⏸ Pausar";
+        trackStatus.textContent = "Reproduciendo NETFLIXX...";
+        audioErrorEl.textContent = "";
+      } catch (err) {
+        playBtn.textContent = "▶ Reproducir";
+        trackStatus.textContent = "No inició automáticamente: toca Reproducir o revisa el archivo.";
+        audioErrorEl.textContent = err && err.message ? `Detalle: ${err.message}` : "";
+      }
+    }
 
-    // Playlist y reproductor de audio
-    const trac
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        playAudio();
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶ Reproducir";
+        trackStatus.textContent = "Pausado.";
+      }
+    });
+
+    prevBtn.addEventListener("click", () => loadTrack(currentTrack - 1, true));
+    nextBtn.addEventListener("click", () => loadTrack(currentTrack + 1, true));
+
+    muteBtn.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? "🔇 Silencio" : "🔊 Audio";
+    });
+
+    volumeBar.addEventListener("input", () => {
+      audio.volume = Number(volumeBar.value);
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationTimeEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("canplay", () => {
+      if (audio.duration) {
+        durationTimeEl.textContent = formatTime(audio.duration);
+      }
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+        durationTimeEl.textContent = formatTime(audio.duration);
+      }
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      loadTrack(currentTrack + 1, true);
+    });
+
+    audio.addEventListener("error", () => {
+      const code = audio.error ? audio.error.code : 0;
+      playBtn.textContent = "▶ Reproducir";
+      trackStatus.textContent = "Error al cargar el archivo de audio.";
+      audioErrorEl.textContent = `Código de error media: ${code}. Verifica audio/netflixx.mp3 en el repo.`;
+    });
+
+    loadTrack(0, false);'''
+
+js_start = '    const tracks = ['
+js_end = '    // Filtros y buscador en vivo'
+
+if js_start in html and js_end in html:
+    j1 = html.index(js_start)
+    j2 = html.index(js_end)
+    html = html[:j1] + new_js_player + "\n\n" + html[j2:]
+
+path.write_text(html, encoding="utf-8")
+print("Actualizado index.html correctamente.")
+EOF
+python3 update_site.py && rm -f update_site.py
+
