@@ -1,18 +1,258 @@
-cd ~/mi-web && cat << 'EOF' > update_site.py
-from pathlib import Path
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATRIX.WEB // Ciberseguridad, Hacking Ético &amp; Dev</title>
+  <style>
+    :root {
+      --bg: #050a06;
+      --panel: #09140b;
+      --panel-2: #0d1d10;
+      --border: #173a1e;
+      --text: #b7f5c2;
+      --muted: #69a976;
+      --accent: #00ff66;
+      --accent-dim: rgba(0, 255, 102, 0.14);
+      --warn: #ffcf56;
+      --err: #ff6b6b;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
 
-path = Path("index.html")
-html = path.read_text(encoding="utf-8")
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-new_mask_and_player = '''    <section class="grid-2">
+    body {
+      background: radial-gradient(circle at top, #0b1c0e 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: var(--mono);
+      line-height: 1.55;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 0 24px rgba(0, 255, 102, 0.04);
+    }
+
+    .prompt-line {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      color: var(--accent);
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    h2 {
+      color: var(--accent);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    p.sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .anon-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .anon-art {
+      font-family: var(--mono);
+      white-space: pre;
+      color: var(--accent);
+      font-size: clamp(0.68rem, 2.3vw, 0.95rem);
+      line-height: 1.15;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.25);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .player-title {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .player-status {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      background: #0b190e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      background: #060d07;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    input[type="search"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .note-warn {
+      color: var(--warn);
+      font-size: 0.8rem;
+      margin-top: 8px;
+      min-height: 1.1em;
+    }
+
+    .note-err {
+      color: var(--err);
+      font-size: 0.82rem;
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .module-card {
+      background: #071009;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .module-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .code-box {
+      background: #040805;
+      border: 1px solid #132c18;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: #9be7a9;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="card">
+      <div class="prompt-line">root@matrix-node:~/Matrix.web# ./session.sh --all</div>
+      <span class="badge">USO EDUCATIVO &amp; AUTORIZADO</span>
+      <h1>MATRIX.WEB // CIBERSEGURIDAD, HACKING ÉTICO &amp; DEV</h1>
+      <p class="sub">
+        Fundamentos defensivos, laboratorios autorizados, herramientas de red/terminal y ruta práctica de desarrollo.
+      </p>
+    </header>
+
+    <section class="grid-2">
       <div class="card anon-box">
-        <div class="anon-art">
-           .ed"""""""$$e.
+        <div class="anon-art">           .ed"""""""$$e.
          .d"           "$$b.
         d"   .d$$$$$$$b.   "$$b
        d"  .d$$P"   "Y$$b.  "$$b
        $'  d$$"       "$$b  `$$
-       $:$$$  .-\"\"\"-.  $$$:$
+       $:$$$  .-"""-.  $$$:$
        $:$$$(o)   (o)$$$:$
        $$.$$
 b  \  ^  /  d$$.$$
@@ -20,9 +260,8 @@ b  \  ^  /  d$$.$$
         `Y$$b.  .-~~~-.  .d$$P'
           `"Y$$b/  |  \d$$P"'
               `""\(_)/""'
-         [ ANONYMOUS // GUY FAWKES ]
-        </div>
-        <p class="sub" style="margin-top: 8px;">
+         [ ANONYMOUS // GUY FAWKES ]</div>
+        <p class="sub" style="margin-top: 10px;">
           La práctica real exige permiso explícito, alcance definido y ética profesional.
         </p>
       </div>
@@ -40,37 +279,42 @@ b  \  ^  /  d$$.$$
 
         <div class="progress-wrap">
           <span id="current-time">0:00</span>
-          <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.1" />
+          <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Progreso del audio" />
           <span id="duration-time">0:00</span>
         </div>
 
         <div class="controls-row">
           <span class="sub">Volumen:</span>
-          <input type="range" id="volume-bar" min="0" max="1" value="0.9" step="0.05" />
+          <input type="range" id="volume-bar" min="0" max="1" value="0.9" step="0.05" aria-label="Volumen" />
         </div>
 
-        <div class="playlist" id="playlist"></div>
-        <div class="note-warn" id="audio-error"></div>
+        <div class="note-warn" id="audio-note">Fuente: ./audio/netflixx.mp3</div>
+        <div class="note-err" id="audio-error"></div>
         <audio id="audio-player" preload="auto" playsinline></audio>
       </div>
-    </section>'''
+    </section>
 
-start_marker = '<section class="grid-2">'
-end_marker = '<section class="card">\n      <input\n        type="search"'
+    <section class="card">
+      <h2>Buscador y filtros rápidos</h2>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Buscar tema, herramienta o comando (ej. nmap, git, osint, web)..."
+        aria-label="Buscar tema, herramienta o comando"
+      />
+      <div class="controls-row" id="filter-buttons">
+        <button class="btn active" data-cat="ALL" type="button">[ALL] Ver todo</button>
+        <button class="btn" data-cat="HACKING ETICO" type="button">[01] Hacking Ético</button>
+        <button class="btn" data-cat="HERRAMIENTAS" type="button">[02] Herramientas</button>
+        <button class="btn" data-cat="DEV" type="button">[03] Guía Inicio Dev</button>
+        <button class="btn" data-cat="DEFENSA" type="button">[04] Ciberseguridad</button>
+      </div>
+    </section>
 
-if start_marker in html and end_marker in html:
-    s_idx = html.index(start_marker)
-    e_idx = html.index(end_marker)
-    html = html[:s_idx] + new_mask_and_player + "\n\n    " + html[e_idx:]
+    <section class="items-grid" id="modules-grid"></section>
+  </main>
 
-new_js_player = '''    const tracks = [
-      {
-        title: "NETFLIXX — Brytiago x Bad Bunny",
-        src: "./audio/netflixx.mp3"
-      }
-    ];
-
-    let currentTrack = 0;
+  <script>
     const audio = document.getElementById("audio-player");
     const trackTitle = document.getElementById("track-title");
     const trackStatus = document.getElementById("track-status");
@@ -82,8 +326,9 @@ new_js_player = '''    const tracks = [
     const volumeBar = document.getElementById("volume-bar");
     const currentTimeEl = document.getElementById("current-time");
     const durationTimeEl = document.getElementById("duration-time");
-    const playlistEl = document.getElementById("playlist");
     const audioErrorEl = document.getElementById("audio-error");
+
+    const AUDIO_SRC = "./audio/netflixx.mp3";
 
     function formatTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -92,72 +337,53 @@ new_js_player = '''    const tracks = [
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    function renderPlaylist() {
-      playlistEl.innerHTML = "";
-      tracks.forEach((t, idx) => {
-        const div = document.createElement("div");
-        div.className = "track-item" + (idx === currentTrack ? " playing" : "");
-        div.innerHTML = `<span>${idx + 1}. ${t.title}</span><span>${idx === currentTrack ? "ACTIVA" : "CARGAR"}</span>`;
-        div.addEventListener("click", () => {
-          loadTrack(idx, true);
-        });
-        playlistEl.appendChild(div);
-      });
-    }
-
-    function loadTrack(index, autoplay = false) {
-      currentTrack = (index + tracks.length) % tracks.length;
-      const track = tracks[currentTrack];
-      audioErrorEl.textContent = "";
-      trackTitle.textContent = track.title;
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
-      audio.src = track.src;
-      audio.load();
-      renderPlaylist();
-      if (autoplay) {
-        playAudio();
-      } else {
-        trackStatus.textContent = "Pista cargada. Toca Reproducir.";
+    function ensureAudioLoaded() {
+      if (!audio.getAttribute("src")) {
+        audio.src = AUDIO_SRC;
       }
+      audio.load();
     }
 
-    async function playAudio() {
+    async function startPlayback() {
+      audioErrorEl.textContent = "";
+      ensureAudioLoaded();
+      audio.muted = false;
+      muteBtn.textContent = "🔊 Audio";
+      audio.volume = Number(volumeBar.value) || 0.9;
+
       try {
-        if (!audio.src) {
-          audio.src = tracks[currentTrack].src;
-          audio.load();
-        }
-        audio.volume = Number(volumeBar.value) || 0.9;
-        audio.muted = false;
-        muteBtn.textContent = "🔊 Audio";
-        const promise = audio.play();
-        if (promise !== undefined) {
-          await promise;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          await playPromise;
         }
         playBtn.textContent = "⏸ Pausar";
-        trackStatus.textContent = "Reproduciendo NETFLIXX...";
-        audioErrorEl.textContent = "";
+        trackStatus.textContent = "Reproduciendo NETFLIXX — Brytiago x Bad Bunny";
       } catch (err) {
         playBtn.textContent = "▶ Reproducir";
-        trackStatus.textContent = "No inició automáticamente: toca Reproducir o revisa el archivo.";
-        audioErrorEl.textContent = err && err.message ? `Detalle: ${err.message}` : "";
+        trackStatus.textContent = "No se pudo iniciar la reproducción.";
+        audioErrorEl.textContent = err && err.message ? `Detalle: ${err.message}` : "Verifica el archivo ./audio/netflixx.mp3";
       }
     }
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
-        playAudio();
+        startPlayback();
       } else {
         audio.pause();
         playBtn.textContent = "▶ Reproducir";
-        trackStatus.textContent = "Pausado.";
+        trackStatus.textContent = "En pausa.";
       }
     });
 
-    prevBtn.addEventListener("click", () => loadTrack(currentTrack - 1, true));
-    nextBtn.addEventListener("click", () => loadTrack(currentTrack + 1, true));
+    prevBtn.addEventListener("click", () => {
+      audio.currentTime = 0;
+      startPlayback();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      audio.currentTime = 0;
+      startPlayback();
+    });
 
     muteBtn.addEventListener("click", () => {
       audio.muted = !audio.muted;
@@ -170,12 +396,6 @@ new_js_player = '''    const tracks = [
 
     audio.addEventListener("loadedmetadata", () => {
       durationTimeEl.textContent = formatTime(audio.duration);
-    });
-
-    audio.addEventListener("canplay", () => {
-      if (audio.duration) {
-        durationTimeEl.textContent = formatTime(audio.duration);
-      }
     });
 
     audio.addEventListener("timeupdate", () => {
@@ -193,28 +413,114 @@ new_js_player = '''    const tracks = [
     });
 
     audio.addEventListener("ended", () => {
-      loadTrack(currentTrack + 1, true);
+      playBtn.textContent = "▶ Reproducir";
+      trackStatus.textContent = "Pista finalizada. Toca Reproducir para repetir.";
     });
 
     audio.addEventListener("error", () => {
-      const code = audio.error ? audio.error.code : 0;
+      const errCode = audio.error ? audio.error.code : 0;
       playBtn.textContent = "▶ Reproducir";
-      trackStatus.textContent = "Error al cargar el archivo de audio.";
-      audioErrorEl.textContent = `Código de error media: ${code}. Verifica audio/netflixx.mp3 en el repo.`;
+      trackStatus.textContent = "Error al cargar ./audio/netflixx.mp3";
+      audioErrorEl.textContent = `MediaError código ${errCode}. Comprueba que audio/netflixx.mp3 exista y sea un MP3 válido.`;
     });
 
-    loadTrack(0, false);'''
+    ensureAudioLoaded();
 
-js_start = '    const tracks = ['
-js_end = '    // Filtros y buscador en vivo'
+    const modules = [
+      {
+        cat: "HACKING ETICO",
+        title: "Reconocimiento y Alcance Autorizado",
+        desc: "Define siempre por escrito el objetivo, IP/dominio permitido y ventana de pruebas antes de escanear.",
+        cmd: "nmap -sV -T4 127.0.0.1"
+      },
+      {
+        cat: "HERRAMIENTAS",
+        title: "Servidor Local Rápido con Python",
+        desc: "Ideal para probar HTML, CSS y rutas relativas como ./audio/netflixx.mp3 en local antes de subir.",
+        cmd: "python3 -m http.server 8080"
+      },
+      {
+        cat: "DEV",
+        title: "Flujo Limpio en Git y GitHub Pages",
+        desc: "Revisa archivos, haz commit descriptivo y sube a la rama main para actualizar el sitio público.",
+        cmd: "git add index.html && git commit -m \"Update\" && git push"
+      },
+      {
+        cat: "DEFENSA",
+        title: "Higiene de Credenciales y Permisos",
+        desc: "No expongas tokens en repositorios públicos y mantén permisos adecuados en carpetas y archivos.",
+        cmd: "chmod 644 audio/netflixx.mp3"
+      }
+    ];
 
-if js_start in html and js_end in html:
-    j1 = html.index(js_start)
-    j2 = html.index(js_end)
-    html = html[:j1] + new_js_player + "\n\n" + html[j2:]
+    let activeCat = "ALL";
+    const gridEl = document.getElementById("modules-grid");
+    const searchInput = document.getElementById("search-input");
+    const filterButtons = document.querySelectorAll("#filter-buttons .btn");
 
-path.write_text(html, encoding="utf-8")
-print("Actualizado index.html correctamente.")
+    function renderModules() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = modules.filter((m) => {
+        const matchCat = activeCat === "ALL" || m.cat === activeCat;
+        const matchText =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.desc.toLowerCase().includes(q) ||
+          m.cmd.toLowerCase().includes(q) ||
+          m.cat.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      gridEl.innerHTML = "";
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '<div class="card"><p class="sub">No hay resultados para ese filtro.</p></div>';
+        return;
+      }
+
+      filtered.forEach((m) => {
+        const card = document.createElement("article");
+        card.className = "module-card";
+        card.innerHTML = `
+          <div>
+            <div class="module-tag">[ ${m.cat} ]</div>
+            <h2 style="margin-top:4px;">${m.title}</h2>
+            <p class="sub">${m.desc}</p>
+          </div>
+          <div>
+            <div class="code-box">${m.cmd}</div>
+            <div class="controls-row" style="margin-top:8px;margin-bottom:0;">
+              <button class="btn copy-btn" type="button">📋 Copiar</button>
+            </div>
+          </div>
+        `;
+        const copyBtn = card.querySelector(".copy-btn");
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(m.cmd);
+            copyBtn.textContent = "✅ Copiado";
+            setTimeout(() => (copyBtn.textContent = "📋 Copiar"), 1400);
+          } catch {
+            copyBtn.textContent = "Listo";
+            setTimeout(() => (copyBtn.textContent = "📋 Copiar"), 1400);
+          }
+        });
+        gridEl.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderModules();
+      });
+    });
+
+    searchInput.addEventListener("input", renderModules);
+    renderModules();
+  </script>
+</body>
+</html>
 EOF
-python3 update_site.py && rm -f update_site.py
 
