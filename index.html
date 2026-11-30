@@ -1,0 +1,330 @@
+cd ~/mi-web
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATRIX // Doxing, Ciberseguridad, Ciberataques y Guía Dev</title>
+  <style>
+    :root {
+      --bg: #020804;
+      --panel: rgba(5, 20, 10, 0.88);
+      --panel-2: rgba(9, 32, 16, 0.92);
+      --neon: #00ff41;
+      --text: #c8ffd4;
+      --muted: #67b87a;
+      --warn: #ffd166;
+      --danger: #ff5964;
+      --border: rgba(0, 255, 65, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.2rem;
+    }
+
+    header,
+    .music-bar,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 24px rgba(0, 255, 65, 0.08);
+      backdrop-filter: blur(4px);
+    }
+
+    header {
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .prompt-line {
+      color: var(--neon);
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+      text-shadow: 0 0 8px rgba(0, 255, 65, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.3rem, 4vw, 1.95rem);
+      color: var(--neon);
+      text-shadow: 0 0 12px rgba(0, 255, 65, 0.35);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .music-bar {
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .music-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .track-info strong {
+      color: var(--neon);
+      display: block;
+      font-size: 1rem;
+    }
+
+    .track-info span {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--neon);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--neon);
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.25);
+    }
+
+    button.active {
+      background: var(--neon);
+      color: #021106;
+      font-weight: 700;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--neon);
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      padding: 1.3rem;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.2rem;
+      color: var(--neon);
+    }
+
+    h3 {
+      margin: 1rem 0 0.35rem;
+      font-size: 1rem;
+      color: var(--neon);
+    }
+
+    .tag-warn { color: var(--warn); font-size: 0.85rem; }
+    .tag-ok { color: var(--neon); font-size: 0.85rem; }
+    .tag-atk { color: var(--danger); font-size: 0.85rem; }
+
+    ul {
+      margin: 0.4rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code {
+      background: rgba(0, 255, 65, 0.1);
+      color: var(--neon);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    pre {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      margin: 0.5rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .callout {
+      margin-top: 0.85rem;
+      padding: 0.8rem 1rem;
+      background: var(--panel-2);
+      border-left: 3px solid var(--warn);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 1.4rem;
+      padding-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="prompt-line">root@kali-nethunter:~/mi-web# ./matrix_session.sh --all</div>
+      <h1>DOXING · CIBERSEGURIDAD · CIBERATAQUES · GUÍA DEV</h1>
+      <p class="subtitle">
+        Modo Matrix activo · Fundamentos, herramientas, comandos y ruta para empezar a programar.
+      </p>
+    </header>
+
+    <div class="music-bar">
+      <div class="music-top">
+        <div class="track-info">
+          <strong>♪ NETFLIXX — Brytiago x Bad Bunny</strong>
+          <span id="audio-status">Iniciando pista automáticamente...</span>
+        </div>
+        <button id="play-btn" type="button">⏸ Pausar</button>
+      </div>
+
+      <div class="progress-row">
+        <span id="current-time">0:00</span>
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" />
+        <span id="duration-time">0:00</span>
+      </div>
+
+      <!-- Pon aquí una URL directa de audio (.mp3/.ogg) o deja ./audio/netflixx.mp3 si lo subes al host -->
+      <audio id="player" autoplay loop preload="auto" src="./audio/netflixx.mp3"></audio>
+    </div>
+
+    <div class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-target="all" type="button">[ALL] Ver todo</button>
+      <button class="tab-btn" data-target="doxing" type="button">[01] Doxing</button>
+      <button class="tab-btn" data-target="ciberseguridad" type="button">[02] Ciberseguridad</button>
+      <button class="tab-btn" data-target="ciberataque" type="button">[03] Ciberataque</button>
+      <button class="tab-btn" data-target="guia-dev" type="button">[04] Guía Inicio Dev</button>
+    </div>
+
+    <div class="grid">
+      <section id="doxing" class="card">
+        <h2>Doxing <span class="tag-warn">// ¿Es legal o ilegal?</span></h2>
+        <p>
+          El <strong>doxing</strong> consiste en recolectar y publicar información privada o identificable de otra persona sin su autorización —como dirección, número personal, correo privado, familia o rutinas— para exponerla, intimidarla o provocar acoso.
+        </p>
+        <ul>
+          <li><strong>Marco legal y normas:</strong> Aunque algún dato haya aparecido en la red, divulgar información privada para hostigar, amenazar, extorsionar, suplantar identidad o poner en riesgo la integridad de alguien suele ser ilegal o generar responsabilidad civil y penal según la legislación local y las políticas de cada plataforma.</li>
+          <li><strong>OSINT vs. Doxing:</strong> Analizar información pública con fines legítimos, investigación autorizada o defensa propia no equivale a exponer datos personales de terceros para dañarlos.</li>
+          <li><strong>Riesgos reales:</strong> Acoso masivo, suplantación de cuentas, amenazas y consecuencias legales para quien difunde los datos.</li>
+        </ul>
+        <div class="callout">
+          <strong>Clave:</strong> Publicar datos privados de terceros sin consentimiento —especialmente con fines de acoso o daño— acarrea graves riesgos legales y de seguridad.
+        </div>
+      </section>
+
+      <section id="ciberseguridad" class="card">
+        <h2>Ciberseguridad <span class="tag-ok">// Defensa y protección</span></h2>
+        <p>
+          La <strong>ciberseguridad</strong> engloba las medidas, controles y buenas prácticas para proteger sistemas, redes, cuentas y datos frente a accesos no autorizados, fallos o alteraciones.
+        </p>
+        <ul>
+          <li><strong>Pilares básicos:</strong> Confidencialidad, integridad y disponibilidad de la información y los servicios.</li>
+          <li><strong>Prácticas esenciales:</strong> Contraseñas robustas, autenticación en dos pasos (2FA), actualizaciones constantes, respaldos y control de accesos.</li>
+          <li><strong>Entorno autorizado:</strong> Las pruebas de seguridad y auditorías deben hacerse solo en sistemas propios o con permiso explícito.</li>
+        </ul>
+      </section>
+
+      <section id="ciberataque" class="card">
+        <h2>Ciberataque <span class="tag-atk">// Intrusión no autorizada</span></h2>
+        <p>
+          Un <strong>ciberataque</strong> es una acción deliberada y sin autorización destinada a comprometer sistemas, robar información, alterar datos o interrumpir servicios.
+        </p>
+        <ul>
+          <li><strong>Vectores comunes:</strong> <em>Phishing</em>, <em>malware</em> (como ransomware o troyanos), ataques de denegación de servicio (DDoS) y explotación no autorizada de fallos.</li>
+          <li><strong>Contraste con ciberseguridad:</strong> El ciberataque busca vulnerar o afectar un objetivo; la ciberseguridad busca prevenir, detectar, frenar y recuperarse.</li>
+          <li><strong>Consecuencias:</strong> Pérdida de cuentas o archivos, caída de servicios y sanciones legales por acceso indebido.</li>
+        </ul>
+      </section>
+
+      <section id="guia-dev" class="card">
+        <h2>Guía para Empezar <span class="tag-ok">// Lenguajes, Kali, Comandos y Entornos</span></h2>
+        <p>
+          Si estás arrancando desde cero o desde móvil, lo mejor es construir bases firmes antes de saltar a herramientas avanzadas.
+        </p>
+
+        <h3>1. ¿Qué es bueno para comenzar?</h3>
+        <ul>
+          <li><strong>Python:</strong> Sintaxis legible y enorme ecosistema. Ideal para automatizar tareas, scripts, bots, análisis de datos y servidores web rápidos.</li>
+          <li><strong>HTML, CSS y JavaScript:</strong> La base de cualquier página o interfaz web interactiva (como esta misma).</li>
+          <li><strong>Bash / Shell:</strong> Fundamental para moverte por carpetas, encadenar comandos y automatizar rutinas en Linux/Android.</li>
+          <li><strong>Lua:</strong> Ligero y rápido, muy usado para scripting embebido, extensiones y mods/lógica en videojuegos.</li>
+        </ul>
+
+        <h3>2. Kali Linux vs. Kali NetHunter</h3>
+        <ul>
+          <li><strong>Kali Linux:</strong> Distribución Linux enfocada en pruebas de seguridad, redes y análisis forense. Útil para aprender cómo funcionan los sistemas y cómo defenderlos, siempre en entornos autorizados.
+
