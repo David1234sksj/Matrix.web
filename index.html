@@ -6,20 +6,22 @@ html = path.read_text(encoding="utf-8")
 
 new_mask_and_player = '''    <section class="grid-2">
       <div class="card anon-box">
-        <div class="anon-art">           .ed"""""""$$e.
+        <div class="anon-art">
+           .ed"""""""$$e.
          .d"           "$$b.
         d"   .d$$$$$$$b.   "$$b
        d"  .d$$P"   "Y$$b.  "$$b
        $'  d$$"       "$$b  `$$
-       $:$$$  .-"""-.  $$$:$
+       $:$$$  .-\"\"\"-.  $$$:$
        $:$$$(o)   (o)$$$:$
        $$.$$
-b  \\  ^  /  d$$.$$
+b  \  ^  /  d$$.$$
        `$$b.$$b  `~~~'  d$$.d$$'
         `Y$$b.  .-~~~-.  .d$$P'
-          `"Y$$b/  |  \\d$$P"'
-              `""\\(_)/""'
-         [ ANONYMOUS // GUY FAWKES ]</div>
+          `"Y$$b/  |  \d$$P"'
+              `""\(_)/""'
+         [ ANONYMOUS // GUY FAWKES ]
+        </div>
         <p class="sub" style="margin-top: 8px;">
           La práctica real exige permiso explícito, alcance definido y ética profesional.
         </p>
@@ -64,7 +66,7 @@ if start_marker in html and end_marker in html:
 new_js_player = '''    const tracks = [
       {
         title: "NETFLIXX — Brytiago x Bad Bunny",
-        src: "audio/netflixx.mp3"
+        src: "./audio/netflixx.mp3"
       }
     ];
 
